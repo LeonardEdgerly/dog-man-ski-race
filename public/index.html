@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dog Man Ski Race!</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    font-family: 'Arial Rounded MT Bold', 'Nunito', Arial, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* ---- SCREENS ---- */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    height: 100dvh;
+    padding: 20px;
+    text-align: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ---- TITLE SCREEN ---- */
+  #titleScreen {
+    background: linear-gradient(180deg, #87CEEB 0%, #E0F0FF 40%, #FFFFFF 60%, #F0F8FF 100%);
+  }
+  .title-logo {
+    font-size: 42px;
+    font-weight: 900;
+    color: #2C5F8A;
+    text-shadow: 3px 3px 0 #fff, -1px -1px 0 #4A90D9;
+    margin-bottom: 5px;
+    line-height: 1.1;
+  }
+  .title-sub {
+    font-size: 28px;
+    color: #CC3333;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #fff;
+    margin-bottom: 30px;
+  }
+  .title-art {
+    font-size: 80px;
+    margin-bottom: 20px;
+  }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    background: linear-gradient(180deg, #FF6B35, #E55A2B);
+    color: white;
+    border: 3px solid #CC4422;
+    border-radius: 16px;
+    padding: 16px 40px;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    margin: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 0 #AA3318, 0 6px 12px rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #AA3318;
+  }
+  .btn-blue {
+    background: linear-gradient(180deg, #4A90D9, #3A7BC8);
+    border-color: #2C5F8A;
+    box-shadow: 0 4px 0 #1E4060, 0 6px 12px rgba(0,0,0,0.2);
+  }
+  .btn-blue:active { box-shadow: 0 1px 0 #1E4060; }
+  .btn-green {
+    background: linear-gradient(180deg, #4CAF50, #3D9142);
+    border-color: #2E7D32;
+    box-shadow: 0 4px 0 #1B5E20, 0 6px 12px rgba(0,0,0,0.2);
+  }
+  .btn-green:active { box-shadow: 0 1px 0 #1B5E20; }
+  .btn-small {
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  /* ---- INPUT ---- */
+  .input-field {
+    background: white;
+    border: 3px solid #4A90D9;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    width: 260px;
+    margin: 10px 0;
+    color: #2C5F8A;
+    outline: none;
+  }
+  .input-field::placeholder { color: #AAC8E8; }
+  .input-field:focus { border-color: #FF6B35; }
+  .room-code-input {
+    text-transform: uppercase;
+    letter-spacing: 8px;
+    font-size: 28px;
+    width: 200px;
+  }
+
+  label {
+    color: #2C5F8A;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 15px;
+  }
+
+  /* ---- LOBBY ---- */
+  #lobbyScreen {
+    background: linear-gradient(180deg, #87CEEB 0%, #B8D8F0 50%, #E8F4FD 100%);
+  }
+  .room-code-display {
+    background: white;
+    border: 4px solid #FF6B35;
+    border-radius: 16px;
+    padding: 15px 30px;
+    font-size: 48px;
+    font-weight: 900;
+    color: #FF6B35;
+    letter-spacing: 10px;
+    margin: 15px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .player-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 15px 0;
+    max-width: 400px;
+  }
+  .player-card {
+    background: white;
+    border-radius: 12px;
+    padding: 10px 16px;
+    border: 3px solid #ddd;
+    min-width: 140px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .player-card .char-name {
+    font-size: 14px;
+    font-weight: 900;
+    margin-top: 4px;
+  }
+  .player-card .player-name {
+    font-size: 12px;
+    color: #666;
+  }
+
+  /* ---- CHARACTER SELECT ---- */
+  .char-select {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .char-option {
+    width: 70px;
+    height: 80px;
+    border-radius: 12px;
+    border: 3px solid #ccc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    transition: transform 0.15s;
+  }
+  .char-option.selected { border-color: #FF6B35; transform: scale(1.1); }
+  .char-option.taken { opacity: 0.4; }
+  .char-option canvas { width: 40px; height: 40px; }
+  .char-option span { font-size: 9px; font-weight: 700; margin-top: 2px; }
+
+  /* ---- GAME SCREEN ---- */
+  #gameScreen {
+    padding: 0;
+    background: #FFFFFF;
+    position: relative;
+  }
+  #gameCanvas {
+    display: block;
+    touch-action: none;
+  }
+
+  /* Touch controls overlay */
+  .touch-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    display: flex;
+    pointer-events: auto;
+    z-index: 10;
+  }
+  .touch-left, .touch-right {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 30px;
+    opacity: 0;
+  }
+
+  /* ---- COUNTDOWN OVERLAY ---- */
+  .countdown-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    z-index: 20;
+  }
+  .countdown-overlay.hidden { display: none; }
+  .countdown-number {
+    font-size: 120px;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 0 30px rgba(255,107,53,0.8);
+    animation: countPulse 0.5s ease-out;
+  }
+  @keyframes countPulse {
+    0% { transform: scale(2); opacity: 0; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ---- RESULTS ---- */
+  #resultsScreen {
+    background: linear-gradient(180deg, #1a1a2e, #16213e, #0f3460);
+  }
+  .results-title {
+    font-size: 36px;
+    font-weight: 900;
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #B8860B;
+    margin-bottom: 20px;
+  }
+  .results-list {
+    width: 100%;
+    max-width: 350px;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .result-row:first-child {
+    background: rgba(255,215,0,0.2);
+    border-color: #FFD700;
+  }
+  .result-place {
+    font-size: 28px;
+    font-weight: 900;
+    color: #FFD700;
+    width: 50px;
+  }
+  .result-row:nth-child(2) .result-place { color: #C0C0C0; }
+  .result-row:nth-child(3) .result-place { color: #CD7F32; }
+  .result-name {
+    flex: 1;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .result-time {
+    color: #AAC8E8;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .error-msg {
+    color: #FF4444;
+    font-weight: 700;
+    font-size: 14px;
+    margin: 8px 0;
+    min-height: 20px;
+  }
+
+  .info-text {
+    color: #5A8AB5;
+    font-size: 14px;
+    margin: 5px 0;
+  }
+
+  /* ---- HUD ---- */
+  .game-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.3);
+  }
+  .hud-positions {
+    display: flex;
+    gap: 8px;
+  }
+  .hud-player {
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .hud-progress {
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Snow animation */
+  .snow-container {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE SCREEN ============ -->
+<div id="titleScreen" class="screen active">
+  <div class="title-art">⛷🐕</div>
+  <div class="title-logo">DOG MAN</div>
+  <div class="title-sub">SKI RACE!</div>
+  <p class="info-text">Race your friends down the mountain!</p>
+
+  <label for="nameInput">Your Name</label>
+  <input id="nameInput" class="input-field" type="text" placeholder="Enter your name" maxlength="12" autocomplete="off">
+
+  <button class="btn" onclick="createRoom()">CREATE GAME</button>
+
+  <p class="info-text" style="margin-top: 20px;">Have a room code?</p>
+  <input id="joinCodeInput" class="input-field room-code-input" type="text" placeholder="CODE" maxlength="4" autocomplete="off">
+  <button class="btn btn-blue" onclick="joinRoom()">JOIN GAME</button>
+
+  <p id="titleError" class="error-msg"></p>
+</div>
+
+<!-- ============ LOBBY SCREEN ============ -->
+<div id="lobbyScreen" class="screen">
+  <div class="title-logo" style="font-size: 28px;">DOG MAN SKI RACE</div>
+  <p class="info-text">Share this code with your friends:</p>
+  <div id="roomCodeDisplay" class="room-code-display">----</div>
+
+  <p class="info-text">Choose your character:</p>
+  <div id="charSelect" class="char-select"></div>
+
+  <p class="info-text" style="margin-top: 10px;">Players in lobby:</p>
+  <div id="playerList" class="player-list"></div>
+
+  <button id="startBtn" class="btn btn-green" onclick="startRace()" style="margin-top: 15px;">START RACE!</button>
+  <p id="lobbyError" class="error-msg"></p>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="gameScreen" class="screen">
+  <canvas id="gameCanvas"></canvas>
+  <div id="countdownOverlay" class="countdown-overlay hidden">
+    <div id="countdownNumber" class="countdown-number">3</div>
+  </div>
+  <div class="touch-controls">
+    <div class="touch-left" id="touchLeft"></div>
+    <div class="touch-right" id="touchRight"></div>
+  </div>
+  <div class="game-hud">
+    <div id="hudPositions" class="hud-positions"></div>
+    <div id="hudProgress" class="hud-progress"></div>
+  </div>
+</div>
+
+<!-- ============ RESULTS SCREEN ============ -->
+<div id="resultsScreen" class="screen">
+  <div class="results-title">RACE RESULTS!</div>
+  <div id="resultsList" class="results-list"></div>
+  <button class="btn btn-green" onclick="playAgain()" style="margin-top: 25px;">RACE AGAIN!</button>
+  <button class="btn btn-blue btn-small" onclick="backToTitle()" style="margin-top: 5px;">BACK TO MENU</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// ============================================
+// CONNECTION
+// ============================================
+const socket = io();
+
+let myId = null;
+let myPlayer = null;
+let roomCode = null;
+let gameState = null;
+let obstacles = [];
+let courseLength = 15000;
+let characters = [];
+let myCharIndex = 0;
+let currentPlayers = [];
+
+// Input state
+const input = { left: false, right: false, boost: false };
+
+// Canvas
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// ============================================
+// SCREEN MANAGEMENT
+// ============================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'gameScreen') resizeCanvas();
+}
+
+// ============================================
+// TITLE SCREEN ACTIONS
+// ============================================
+function createRoom() {
+  const name = document.getElementById('nameInput').value.trim() || 'Player';
+  socket.emit('createRoom', name);
+}
+
+function joinRoom() {
+  const name = document.getElementById('nameInput').value.trim() || 'Player';
+  const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+  if (code.length !== 4) {
+    document.getElementById('titleError').textContent = 'Enter a 4-letter room code!';
+    return;
+  }
+  socket.emit('joinRoom', { roomCode: code, playerName: name });
+}
+
+// ============================================
+// LOBBY
+// ============================================
+function buildCharSelect() {
+  const container = document.getElementById('charSelect');
+  container.innerHTML = '';
+  characters.forEach((char, i) => {
+    const taken = currentPlayers.some(p => p.id !== myId && p.characterIndex === i);
+    const selected = myCharIndex === i;
+    const div = document.createElement('div');
+    div.className = 'char-option' + (selected ? ' selected' : '') + (taken ? ' taken' : '');
+
+    const charCanvas = document.createElement('canvas');
+    charCanvas.width = 40;
+    charCanvas.height = 40;
+    const cctx = charCanvas.getContext('2d');
+    drawCharacterIcon(cctx, char, 20, 20, 18);
+
+    const label = document.createElement('span');
+    label.textContent = char.name;
+    label.style.color = char.color;
+
+    div.appendChild(charCanvas);
+    div.appendChild(label);
+
+    if (!taken) {
+      div.onclick = () => {
+        myCharIndex = i;
+        socket.emit('changeCharacter', i);
+        buildCharSelect();
+      };
+    }
+    container.appendChild(div);
+  });
+}
+
+function updatePlayerList(players) {
+  currentPlayers = players;
+  const container = document.getElementById('playerList');
+  container.innerHTML = '';
+  players.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'player-card';
+    card.style.borderColor = p.character.color;
+    card.innerHTML = `
+      <div class="char-name" style="color: ${p.character.color}">${p.character.name}</div>
+      <div class="player-name">${p.name}${p.id === myId ? ' (You)' : ''}</div>
+    `;
+    container.appendChild(card);
+  });
+  buildCharSelect();
+}
+
+function startRace() {
+  socket.emit('startRace');
+}
+
+function playAgain() {
+  socket.emit('playAgain');
+}
+
+function backToTitle() {
+  location.reload();
+}
+
+// ============================================
+// DRAWING CHARACTERS
+// ============================================
+function drawCharacterIcon(ctx, char, x, y, size) {
+  // Draw a simple ski character based on the character
+  ctx.save();
+
+  if (char.id === 'dogman') {
+    // Dog Man - dog head with police hat
+    // Body (police blue)
+    ctx.fillStyle = '#4A90D9';
+    ctx.fillRect(x - size*0.3, y - size*0.1, size*0.6, size*0.6);
+    // Head (brown/tan - dog)
+    ctx.fillStyle = '#C4956A';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.3, size*0.35, 0, Math.PI*2);
+    ctx.fill();
+    // Ears (floppy)
+    ctx.fillStyle = '#A07850';
+    ctx.beginPath();
+    ctx.ellipse(x - size*0.35, y - size*0.25, size*0.12, size*0.22, -0.3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + size*0.35, y - size*0.25, size*0.12, size*0.22, 0.3, 0, Math.PI*2);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.arc(x - size*0.12, y - size*0.35, size*0.06, 0, Math.PI*2);
+    ctx.arc(x + size*0.12, y - size*0.35, size*0.06, 0, Math.PI*2);
+    ctx.fill();
+    // Nose
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.2, size*0.08, 0, Math.PI*2);
+    ctx.fill();
+    // Police hat
+    ctx.fillStyle = '#2C5F8A';
+    ctx.fillRect(x - size*0.3, y - size*0.58, size*0.6, size*0.15);
+    ctx.fillRect(x - size*0.15, y - size*0.7, size*0.3, size*0.15);
+    // Hat badge
+    ctx.fillStyle = '#FFD700';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.62, size*0.06, 0, Math.PI*2);
+    ctx.fill();
+  } else if (char.id === 'petey') {
+    // Li'l Petey - small orange/tabby cat
+    ctx.fillStyle = '#FF9933';
+    ctx.fillRect(x - size*0.25, y, size*0.5, size*0.45);
+    // Head
+    ctx.fillStyle = '#FF9933';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.15, size*0.3, 0, Math.PI*2);
+    ctx.fill();
+    // Ears (pointy)
+    ctx.beginPath();
+    ctx.moveTo(x - size*0.25, y - size*0.3);
+    ctx.lineTo(x - size*0.35, y - size*0.55);
+    ctx.lineTo(x - size*0.1, y - size*0.35);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + size*0.25, y - size*0.3);
+    ctx.lineTo(x + size*0.35, y - size*0.55);
+    ctx.lineTo(x + size*0.1, y - size*0.35);
+    ctx.fill();
+    // Eyes (big cute eyes)
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(x - size*0.1, y - size*0.2, size*0.1, 0, Math.PI*2);
+    ctx.arc(x + size*0.1, y - size*0.2, size*0.1, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.arc(x - size*0.1, y - size*0.2, size*0.05, 0, Math.PI*2);
+    ctx.arc(x + size*0.1, y - size*0.2, size*0.05, 0, Math.PI*2);
+    ctx.fill();
+    // Nose
+    ctx.fillStyle = '#FF6699';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.08, size*0.04, 0, Math.PI*2);
+    ctx.fill();
+    // Stripes
+    ctx.strokeStyle = '#CC7722';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - size*0.15, y - size*0.35);
+    ctx.lineTo(x - size*0.05, y - size*0.25);
+    ctx.moveTo(x + size*0.15, y - size*0.35);
+    ctx.lineTo(x + size*0.05, y - size*0.25);
+    ctx.stroke();
+  } else if (char.id === 'chief') {
+    // Chief - big guy, red/brown
+    ctx.fillStyle = '#CC3333';
+    ctx.fillRect(x - size*0.35, y - size*0.05, size*0.7, size*0.55);
+    // Head
+    ctx.fillStyle = '#E8C090';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.25, size*0.32, 0, Math.PI*2);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.arc(x - size*0.1, y - size*0.3, size*0.04, 0, Math.PI*2);
+    ctx.arc(x + size*0.1, y - size*0.3, size*0.04, 0, Math.PI*2);
+    ctx.fill();
+    // Mouth (grumpy)
+    ctx.strokeStyle = 'black';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - size*0.12, y - size*0.12);
+    ctx.lineTo(x + size*0.12, y - size*0.12);
+    ctx.stroke();
+    // Tie
+    ctx.fillStyle = '#992222';
+    ctx.beginPath();
+    ctx.moveTo(x, y - size*0.05);
+    ctx.lineTo(x - size*0.08, y + size*0.1);
+    ctx.lineTo(x, y + size*0.2);
+    ctx.lineTo(x + size*0.08, y + size*0.1);
+    ctx.closePath();
+    ctx.fill();
+  } else if (char.id === 'zuzu') {
+    // Zuzu - small purple/pink dog
+    ctx.fillStyle = '#9933CC';
+    ctx.fillRect(x - size*0.2, y + size*0.05, size*0.4, size*0.35);
+    // Head
+    ctx.fillStyle = '#BB66DD';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.15, size*0.28, 0, Math.PI*2);
+    ctx.fill();
+    // Ears (floppy small)
+    ctx.fillStyle = '#9933CC';
+    ctx.beginPath();
+    ctx.ellipse(x - size*0.28, y - size*0.15, size*0.1, size*0.18, -0.3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + size*0.28, y - size*0.15, size*0.1, size*0.18, 0.3, 0, Math.PI*2);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(x - size*0.08, y - size*0.2, size*0.08, 0, Math.PI*2);
+    ctx.arc(x + size*0.08, y - size*0.2, size*0.08, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.arc(x - size*0.08, y - size*0.2, size*0.04, 0, Math.PI*2);
+    ctx.arc(x + size*0.08, y - size*0.2, size*0.04, 0, Math.PI*2);
+    ctx.fill();
+    // Nose
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.08, size*0.05, 0, Math.PI*2);
+    ctx.fill();
+    // Tongue
+    ctx.fillStyle = '#FF6699';
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.02, size*0.04, 0, Math.PI);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawSkier(ctx, char, x, y, size, stunned) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (stunned) {
+    ctx.rotate(Math.sin(Date.now() / 50) * 0.3);
+  }
+
+  // Skis
+  ctx.fillStyle = '#DDD';
+  ctx.fillRect(-size*0.5, size*0.4, size*0.3, size*0.06);
+  ctx.fillRect(size*0.2, size*0.4, size*0.3, size*0.06);
+
+  // Draw character
+  drawCharacterIcon(ctx, char, 0, 0, size);
+
+  // Ski poles
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-size*0.35, -size*0.1);
+  ctx.lineTo(-size*0.55, size*0.35);
+  ctx.moveTo(size*0.35, -size*0.1);
+  ctx.lineTo(size*0.55, size*0.35);
+  ctx.stroke();
+
+  // Stun stars
+  if (stunned) {
+    ctx.fillStyle = '#FFD700';
+    ctx.font = `${size*0.3}px Arial`;
+    ctx.fillText('*', -size*0.5, -size*0.6);
+    ctx.fillText('*', size*0.3, -size*0.5);
+    ctx.fillText('*', 0, -size*0.7);
+  }
+
+  ctx.restore();
+}
+
+// ============================================
+// GAME RENDERING
+// ============================================
+let cameraY = 0;
+let canvasW, canvasH;
+let snowflakes = [];
+
+function resizeCanvas() {
+  canvasW = window.innerWidth;
+  canvasH = window.innerHeight;
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+
+  // Init snowflakes
+  if (snowflakes.length === 0) {
+    for (let i = 0; i < 50; i++) {
+      snowflakes.push({
+        x: Math.random() * canvasW,
+        y: Math.random() * canvasH,
+        size: Math.random() * 3 + 1,
+        speed: Math.random() * 1 + 0.5,
+        drift: Math.random() * 0.5 - 0.25
+      });
+    }
+  }
+}
+
+function drawSlope() {
+  // Sky gradient at top
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, canvasH * 0.3);
+  skyGrad.addColorStop(0, '#87CEEB');
+  skyGrad.addColorStop(1, '#E8F4FD');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  // Snow base
+  ctx.fillStyle = '#F0F8FF';
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  // Slope lines (perspective lines moving with camera)
+  ctx.strokeStyle = 'rgba(200, 220, 240, 0.4)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 20; i++) {
+    const lineY = ((i * 80 - cameraY * 0.5) % (canvasH + 100)) - 50;
+    ctx.beginPath();
+    ctx.moveTo(0, lineY);
+    ctx.lineTo(canvasW, lineY + 20);
+    ctx.stroke();
+  }
+
+  // Edge trees (decorative, not collidable)
+  const treeSpacing = 150;
+  for (let ty = -treeSpacing; ty < canvasH + treeSpacing; ty += treeSpacing) {
+    const worldY = ty + (cameraY % treeSpacing);
+    // Left side trees
+    drawTree(ctx, -5, worldY, 25, 0.6);
+    // Right side trees
+    drawTree(ctx, canvasW + 5, worldY, 25, 0.6);
+  }
+}
+
+function drawTree(ctx, x, y, size, opacity) {
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  // Trunk
+  ctx.fillStyle = '#8B4513';
+  ctx.fillRect(x - size*0.1, y, size*0.2, size*0.4);
+  // Foliage layers
+  ctx.fillStyle = '#228B22';
+  ctx.beginPath();
+  ctx.moveTo(x, y - size*0.6);
+  ctx.lineTo(x - size*0.4, y + size*0.1);
+  ctx.lineTo(x + size*0.4, y + size*0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x, y - size*0.9);
+  ctx.lineTo(x - size*0.3, y - size*0.2);
+  ctx.lineTo(x + size*0.3, y - size*0.2);
+  ctx.closePath();
+  ctx.fill();
+  // Snow on top
+  ctx.fillStyle = 'white';
+  ctx.beginPath();
+  ctx.moveTo(x, y - size*0.95);
+  ctx.lineTo(x - size*0.12, y - size*0.75);
+  ctx.lineTo(x + size*0.12, y - size*0.75);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRock(ctx, x, y, w, h) {
+  ctx.fillStyle = '#888';
+  ctx.beginPath();
+  ctx.moveTo(x - w/2, y + h/3);
+  ctx.lineTo(x - w/3, y - h/3);
+  ctx.lineTo(x + w/4, y - h/2);
+  ctx.lineTo(x + w/2, y);
+  ctx.lineTo(x + w/3, y + h/3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#999';
+  ctx.beginPath();
+  ctx.moveTo(x - w/4, y - h/4);
+  ctx.lineTo(x + w/5, y - h/3);
+  ctx.lineTo(x + w/4, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawSnowman(ctx, x, y, size) {
+  // Bottom ball
+  ctx.fillStyle = '#F5F5F5';
+  ctx.beginPath();
+  ctx.arc(x, y + size*0.2, size*0.3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#DDD';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // Middle ball
+  ctx.fillStyle = '#F8F8F8';
+  ctx.beginPath();
+  ctx.arc(x, y - size*0.1, size*0.22, 0, Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+  // Head
+  ctx.fillStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(x, y - size*0.35, size*0.16, 0, Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+  // Eyes
+  ctx.fillStyle = 'black';
+  ctx.beginPath();
+  ctx.arc(x - size*0.06, y - size*0.38, 2, 0, Math.PI*2);
+  ctx.arc(x + size*0.06, y - size*0.38, 2, 0, Math.PI*2);
+  ctx.fill();
+  // Carrot nose
+  ctx.fillStyle = '#FF6600';
+  ctx.beginPath();
+  ctx.moveTo(x, y - size*0.33);
+  ctx.lineTo(x + size*0.15, y - size*0.3);
+  ctx.lineTo(x, y - size*0.28);
+  ctx.closePath();
+  ctx.fill();
+  // Hat
+  ctx.fillStyle = '#333';
+  ctx.fillRect(x - size*0.15, y - size*0.52, size*0.3, size*0.05);
+  ctx.fillRect(x - size*0.1, y - size*0.65, size*0.2, size*0.14);
+}
+
+function drawMogul(ctx, x, y, w, h) {
+  ctx.fillStyle = 'rgba(200, 220, 240, 0.6)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, w/2, h/3, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(180, 200, 220, 0.5)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function drawBoostPad(ctx, x, y, size) {
+  ctx.save();
+  const pulse = Math.sin(Date.now() / 200) * 0.2 + 0.8;
+  ctx.globalAlpha = pulse;
+
+  // Arrow shape
+  ctx.fillStyle = '#00CCFF';
+  ctx.beginPath();
+  ctx.moveTo(x, y + size/2);
+  ctx.lineTo(x - size/2, y);
+  ctx.lineTo(x - size/4, y);
+  ctx.lineTo(x - size/4, y - size/2);
+  ctx.lineTo(x + size/4, y - size/2);
+  ctx.lineTo(x + size/4, y);
+  ctx.lineTo(x + size/2, y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glow
+  ctx.shadowColor = '#00CCFF';
+  ctx.shadowBlur = 10;
+  ctx.strokeStyle = '#66EEFF';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawSnowflakes() {
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+  snowflakes.forEach(s => {
+    s.y += s.speed;
+    s.x += s.drift;
+    if (s.y > canvasH) { s.y = -5; s.x = Math.random() * canvasW; }
+    if (s.x > canvasW) s.x = 0;
+    if (s.x < 0) s.x = canvasW;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
+// Progress bar (shows how far down the slope you are)
+function drawProgressBar(myDistance) {
+  const barX = canvasW - 30;
+  const barY = 50;
+  const barH = canvasH - 100;
+  const barW = 12;
+
+  // Background
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillRect(barX - barW/2, barY, barW, barH);
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(barX - barW/2, barY, barW, barH);
+
+  // Labels
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = '10px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('START', barX, barY - 5);
+  ctx.fillText('FINISH', barX, barY + barH + 15);
+
+  // Player dots on bar
+  if (gameState) {
+    // Sort by distance so furthest ahead is drawn on top
+    const sorted = [...gameState.players].sort((a, b) => a.distance - b.distance);
+    sorted.forEach(p => {
+      const progress = Math.min(p.distance / courseLength, 1);
+      const dotY = barY + progress * barH;
+      ctx.fillStyle = p.character.color;
+      ctx.beginPath();
+      ctx.arc(barX, dotY, 5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+  }
+}
+
+function drawFinishLine(worldY) {
+  const screenY = worldY - cameraY;
+  if (screenY < -50 || screenY > canvasH + 50) return;
+
+  // Checkered flag pattern
+  const squareSize = 15;
+  for (let fx = 0; fx < canvasW; fx += squareSize) {
+    for (let fy = 0; fy < 2; fy++) {
+      ctx.fillStyle = (Math.floor(fx/squareSize) + fy) % 2 === 0 ? 'black' : 'white';
+      ctx.fillRect(fx, screenY + fy * squareSize - squareSize, squareSize, squareSize);
+    }
+  }
+
+  // "FINISH" text
+  ctx.fillStyle = '#FF0000';
+  ctx.font = 'bold 24px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('FINISH!', canvasW/2, screenY - 25);
+}
+
+// ============================================
+// GAME LOOP
+// ============================================
+let animFrame;
+
+function gameLoop() {
+  if (!gameState) { animFrame = requestAnimationFrame(gameLoop); return; }
+
+  // Send input to server
+  socket.emit('playerInput', input);
+
+  // Find my player
+  const me = gameState.players.find(p => p.id === myId);
+  if (me) {
+    // Camera follows player
+    const targetCameraY = me.distance - canvasH * 0.4;
+    cameraY += (targetCameraY - cameraY) * 0.1;
+  }
+
+  // Draw everything
+  ctx.clearRect(0, 0, canvasW, canvasH);
+  drawSlope();
+
+  // Draw obstacles
+  obstacles.forEach(obs => {
+    const screenX = obs.x * (canvasW / 400);
+    const screenY = obs.y - cameraY;
+    if (screenY < -60 || screenY > canvasH + 60) return;
+
+    if (obs.type === 'tree') drawTree(ctx, screenX, screenY, 30, 1);
+    else if (obs.type === 'rock') drawRock(ctx, screenX, screenY, obs.width, obs.height);
+    else if (obs.type === 'snowman') drawSnowman(ctx, screenX, screenY, 35);
+    else if (obs.type === 'mogul') drawMogul(ctx, screenX, screenY, obs.width, obs.height);
+    else if (obs.type === 'boost') drawBoostPad(ctx, screenX, screenY, 30);
+  });
+
+  // Draw finish line
+  drawFinishLine(courseLength);
+
+  // Draw players
+  // Sort so current player is drawn on top
+  const sortedPlayers = [...gameState.players].sort((a, b) => {
+    if (a.id === myId) return 1;
+    if (b.id === myId) return -1;
+    return 0;
+  });
+
+  sortedPlayers.forEach(p => {
+    if (p.finished) return;
+    const screenX = p.x * (canvasW / 400);
+    const screenY = p.distance - cameraY;
+    if (screenY < -80 || screenY > canvasH + 80) return;
+
+    const isMe = p.id === myId;
+    const size = isMe ? 24 : 20;
+
+    drawSkier(ctx, p.character, screenX, screenY, size, p.stunned);
+
+    // Name tag
+    ctx.fillStyle = p.character.color;
+    ctx.font = `bold ${isMe ? 13 : 11}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, screenX, screenY - size - 5);
+
+    if (isMe) {
+      // Arrow indicator above player
+      ctx.fillStyle = '#FF6B35';
+      ctx.beginPath();
+      ctx.moveTo(screenX, screenY - size - 18);
+      ctx.lineTo(screenX - 6, screenY - size - 26);
+      ctx.lineTo(screenX + 6, screenY - size - 26);
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+
+  // Draw snowflakes
+  drawSnowflakes();
+
+  // Draw progress bar
+  if (me) drawProgressBar(me.distance);
+
+  // Update HUD
+  updateHUD();
+
+  animFrame = requestAnimationFrame(gameLoop);
+}
+
+function updateHUD() {
+  if (!gameState) return;
+
+  const sorted = [...gameState.players].sort((a, b) => b.distance - a.distance);
+  const hudEl = document.getElementById('hudPositions');
+  hudEl.innerHTML = sorted.map((p, i) => {
+    const place = i + 1;
+    const placeText = ['1st', '2nd', '3rd', '4th'][i];
+    const isMe = p.id === myId;
+    return `<span class="hud-player" style="background: ${p.character.color}; ${isMe ? 'border: 2px solid white;' : ''}">${placeText} ${p.name}</span>`;
+  }).join('');
+
+  const me = gameState.players.find(p => p.id === myId);
+  if (me) {
+    const pct = Math.min(Math.round(me.distance / courseLength * 100), 100);
+    document.getElementById('hudProgress').textContent = `${pct}%`;
+  }
+}
+
+// ============================================
+// TOUCH CONTROLS
+// ============================================
+function setupTouchControls() {
+  // Touch on left half = go left, right half = go right
+  canvas.addEventListener('touchstart', handleTouch, { passive: false });
+  canvas.addEventListener('touchmove', handleTouch, { passive: false });
+  canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+  canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+  // Also support keyboard for testing
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd') input.right = true;
+    if (e.key === ' ') input.boost = true;
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') input.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') input.right = false;
+    if (e.key === ' ') input.boost = false;
+  });
+}
+
+function handleTouch(e) {
+  e.preventDefault();
+  input.left = false;
+  input.right = false;
+
+  for (let i = 0; i < e.touches.length; i++) {
+    const touch = e.touches[i];
+    if (touch.clientX < canvasW / 2) {
+      input.left = true;
+    } else {
+      input.right = true;
+    }
+  }
+}
+
+function handleTouchEnd(e) {
+  e.preventDefault();
+  if (e.touches.length === 0) {
+    input.left = false;
+    input.right = false;
+  } else {
+    input.left = false;
+    input.right = false;
+    for (let i = 0; i < e.touches.length; i++) {
+      const touch = e.touches[i];
+      if (touch.clientX < canvasW / 2) input.left = true;
+      else input.right = true;
+    }
+  }
+}
+
+// ============================================
+// SOCKET EVENT HANDLERS
+// ============================================
+socket.on('roomCreated', (data) => {
+  myId = data.playerId;
+  myPlayer = data.player;
+  roomCode = data.roomCode;
+  characters = data.characters;
+  myCharIndex = 0;
+  document.getElementById('roomCodeDisplay').textContent = data.roomCode;
+  showScreen('lobbyScreen');
+});
+
+socket.on('roomJoined', (data) => {
+  myId = data.playerId;
+  myPlayer = data.player;
+  roomCode = data.roomCode;
+  characters = data.characters;
+  myCharIndex = data.player.characterIndex;
+  document.getElementById('roomCodeDisplay').textContent = data.roomCode;
+  showScreen('lobbyScreen');
+});
+
+socket.on('joinError', (msg) => {
+  document.getElementById('titleError').textContent = msg;
+});
+
+socket.on('characterTaken', (msg) => {
+  document.getElementById('lobbyError').textContent = msg;
+  setTimeout(() => { document.getElementById('lobbyError').textContent = ''; }, 2000);
+});
+
+socket.on('playerList', (players) => {
+  updatePlayerList(players);
+});
+
+socket.on('countdown', (data) => {
+  obstacles = data.obstacles;
+  courseLength = data.courseLength;
+  showScreen('gameScreen');
+  resizeCanvas();
+  setupTouchControls();
+
+  const overlay = document.getElementById('countdownOverlay');
+  const numEl = document.getElementById('countdownNumber');
+  overlay.classList.remove('hidden');
+
+  let count = 3;
+  numEl.textContent = count;
+  numEl.style.animation = 'none';
+  void numEl.offsetWidth;
+  numEl.style.animation = 'countPulse 0.5s ease-out';
+
+  const interval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      numEl.textContent = count;
+      numEl.style.animation = 'none';
+      void numEl.offsetWidth;
+      numEl.style.animation = 'countPulse 0.5s ease-out';
+    } else if (count === 0) {
+      numEl.textContent = 'GO!';
+      numEl.style.color = '#4CAF50';
+      numEl.style.animation = 'none';
+      void numEl.offsetWidth;
+      numEl.style.animation = 'countPulse 0.5s ease-out';
+    } else {
+      clearInterval(interval);
+      overlay.classList.add('hidden');
+      numEl.style.color = 'white';
+    }
+  }, 1000);
+});
+
+socket.on('raceStart', (data) => {
+  gameState = { players: data.players };
+  cameraY = 0;
+  if (animFrame) cancelAnimationFrame(animFrame);
+  gameLoop();
+});
+
+socket.on('gameState', (data) => {
+  gameState = data;
+  courseLength = data.courseLength;
+});
+
+socket.on('playerFinished', (data) => {
+  // Could show a notification
+  console.log(`${data.player} finished in place ${data.place}!`);
+});
+
+socket.on('raceFinished', (results) => {
+  if (animFrame) cancelAnimationFrame(animFrame);
+  gameState = null;
+
+  const listEl = document.getElementById('resultsList');
+  const places = ['1st', '2nd', '3rd', '4th'];
+  const medals = ['🥇', '🥈', '🥉', '4th'];
+
+  listEl.innerHTML = results.map((r, i) => {
+    const time = (r.time / 1000).toFixed(1);
+    return `
+      <div class="result-row">
+        <div class="result-place">${medals[i]}</div>
+        <div class="result-name" style="color: ${r.character.color}">${r.character.name}<br><small style="color: #AAC8E8">${r.name}</small></div>
+        <div class="result-time">${time}s</div>
+      </div>
+    `;
+  }).join('');
+
+  showScreen('resultsScreen');
+});
+
+socket.on('backToLobby', (players) => {
+  if (animFrame) cancelAnimationFrame(animFrame);
+  gameState = null;
+  updatePlayerList(players);
+  showScreen('lobbyScreen');
+});
+
+socket.on('playerDisconnected', (id) => {
+  console.log('A player disconnected');
+});
+
+// Handle window resize
+window.addEventListener('resize', () => {
+  if (document.getElementById('gameScreen').classList.contains('active')) {
+    resizeCanvas();
+  }
+});
+
+// Prevent default touch behaviors that interfere with the game
+document.addEventListener('touchmove', (e) => {
+  if (document.getElementById('gameScreen').classList.contains('active')) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+// Auto-focus name input
+document.getElementById('nameInput').focus();
+</script>
+</body>
+</html>

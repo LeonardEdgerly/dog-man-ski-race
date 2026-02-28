@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(curl -fsSL https://fnm.vercel.app/install)",
+      "Bash(bash)",
+      "Bash(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh)",
+      "Bash(git --version)",
+      "Bash(gh --version)",
+      "Bash(git init)",
+      "Bash(git add -A)",
+      "Bash(git commit -m \"Dog Man Ski Race - 4-player multiplayer ski racing game\")"
+    ]
+  }
+}
