@@ -418,7 +418,28 @@
 // ============================================
 // CONNECTION
 // ============================================
-const socket = io();
+const socket = io({
+  transports: ['websocket', 'polling'],
+  reconnection: true,
+  reconnectionAttempts: 10,
+  reconnectionDelay: 1000
+});
+
+// Connection status
+let connected = false;
+socket.on('connect', () => {
+  connected = true;
+  console.log('Connected to server!');
+  document.getElementById('titleError').textContent = '';
+});
+socket.on('connect_error', (err) => {
+  connected = false;
+  console.log('Connection error:', err.message);
+  document.getElementById('titleError').textContent = 'Connecting to server... please wait.';
+});
+socket.on('disconnect', () => {
+  connected = false;
+});
 
 let myId = null;
 let myPlayer = null;
@@ -450,7 +471,12 @@ function showScreen(id) {
 // TITLE SCREEN ACTIONS
 // ============================================
 function createRoom() {
+  if (!connected) {
+    document.getElementById('titleError').textContent = 'Still connecting to server... please wait a moment and try again.';
+    return;
+  }
   const name = document.getElementById('nameInput').value.trim() || 'Player';
+  document.getElementById('titleError').textContent = 'Creating game...';
   socket.emit('createRoom', name);
 }
 
