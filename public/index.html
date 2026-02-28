@@ -215,25 +215,7 @@
     left: 0;
   }
 
-  /* Touch controls overlay */
-  .touch-controls {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 50%;
-    display: flex;
-    pointer-events: auto;
-    z-index: 10;
-  }
-  .touch-left, .touch-right {
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 30px;
-    opacity: 0;
-  }
+  /* Touch controls - no overlay needed, handled by document touch events */
 
   /* ---- COUNTDOWN OVERLAY ---- */
   .countdown-overlay {
@@ -403,10 +385,6 @@
   <canvas id="gameCanvas"></canvas>
   <div id="countdownOverlay" class="countdown-overlay hidden">
     <div id="countdownNumber" class="countdown-number">3</div>
-  </div>
-  <div class="touch-controls">
-    <div class="touch-left" id="touchLeft"></div>
-    <div class="touch-right" id="touchRight"></div>
   </div>
   <div class="game-hud">
     <div id="hudPositions" class="hud-positions"></div>
@@ -1164,14 +1142,18 @@ function updateHUD() {
 // ============================================
 // TOUCH CONTROLS
 // ============================================
+let touchSetup = false;
 function setupTouchControls() {
-  // Touch on left half = go left, right half = go right
-  canvas.addEventListener('touchstart', handleTouch, { passive: false });
-  canvas.addEventListener('touchmove', handleTouch, { passive: false });
-  canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
-  canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+  if (touchSetup) return;
+  touchSetup = true;
 
-  // Also support keyboard for testing
+  // Touch anywhere on screen - left half = go left, right half = go right
+  document.addEventListener('touchstart', handleTouch, { passive: false });
+  document.addEventListener('touchmove', handleTouch, { passive: false });
+  document.addEventListener('touchend', handleTouchEnd, { passive: false });
+  document.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+  // Also support keyboard for testing on desktop
   document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
     if (e.key === 'ArrowRight' || e.key === 'd') input.right = true;
@@ -1185,13 +1167,16 @@ function setupTouchControls() {
 }
 
 function handleTouch(e) {
+  // Only handle touches when game screen is active
+  if (!document.getElementById('gameScreen').classList.contains('active')) return;
   e.preventDefault();
   input.left = false;
   input.right = false;
 
+  const screenW = window.innerWidth;
   for (let i = 0; i < e.touches.length; i++) {
     const touch = e.touches[i];
-    if (touch.clientX < canvasW / 2) {
+    if (touch.clientX < screenW / 2) {
       input.left = true;
     } else {
       input.right = true;
@@ -1200,6 +1185,7 @@ function handleTouch(e) {
 }
 
 function handleTouchEnd(e) {
+  if (!document.getElementById('gameScreen').classList.contains('active')) return;
   e.preventDefault();
   if (e.touches.length === 0) {
     input.left = false;
@@ -1207,9 +1193,10 @@ function handleTouchEnd(e) {
   } else {
     input.left = false;
     input.right = false;
+    const screenW = window.innerWidth;
     for (let i = 0; i < e.touches.length; i++) {
       const touch = e.touches[i];
-      if (touch.clientX < canvasW / 2) input.left = true;
+      if (touch.clientX < screenW / 2) input.left = true;
       else input.right = true;
     }
   }
