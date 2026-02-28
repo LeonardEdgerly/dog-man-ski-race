@@ -200,10 +200,19 @@
     padding: 0;
     background: #FFFFFF;
     position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
   }
   #gameCanvas {
     display: block;
     touch-action: none;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    position: absolute;
+    top: 0;
+    left: 0;
   }
 
   /* Touch controls overlay */
@@ -763,23 +772,34 @@ let cameraY = 0;
 let canvasW, canvasH;
 let snowflakes = [];
 
+// Scale factor for game elements (bigger on bigger screens)
+let scaleFactor = 1;
+
 function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
   canvasW = window.innerWidth;
   canvasH = window.innerHeight;
-  canvas.width = canvasW;
-  canvas.height = canvasH;
+  // Set actual canvas resolution
+  canvas.width = canvasW * dpr;
+  canvas.height = canvasH * dpr;
+  canvas.style.width = canvasW + 'px';
+  canvas.style.height = canvasH + 'px';
+  ctx.scale(dpr, dpr);
+
+  // Scale game elements based on screen size
+  scaleFactor = Math.min(canvasW, canvasH) / 400;
+  scaleFactor = Math.max(scaleFactor, 1.5); // minimum scale
 
   // Init snowflakes
-  if (snowflakes.length === 0) {
-    for (let i = 0; i < 50; i++) {
-      snowflakes.push({
-        x: Math.random() * canvasW,
-        y: Math.random() * canvasH,
-        size: Math.random() * 3 + 1,
-        speed: Math.random() * 1 + 0.5,
-        drift: Math.random() * 0.5 - 0.25
-      });
-    }
+  snowflakes = [];
+  for (let i = 0; i < 50; i++) {
+    snowflakes.push({
+      x: Math.random() * canvasW,
+      y: Math.random() * canvasH,
+      size: Math.random() * 4 + 2,
+      speed: Math.random() * 1.5 + 0.5,
+      drift: Math.random() * 0.5 - 0.25
+    });
   }
 }
 
@@ -962,38 +982,37 @@ function drawSnowflakes() {
 
 // Progress bar (shows how far down the slope you are)
 function drawProgressBar(myDistance) {
-  const barX = canvasW - 30;
-  const barY = 50;
-  const barH = canvasH - 100;
-  const barW = 12;
+  const barX = canvasW - 40;
+  const barY = 60;
+  const barH = canvasH - 120;
+  const barW = 16;
 
   // Background
-  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.fillRect(barX - barW/2, barY, barW, barH);
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 2;
   ctx.strokeRect(barX - barW/2, barY, barW, barH);
 
   // Labels
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.font = '10px Arial';
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.font = 'bold 14px Arial';
   ctx.textAlign = 'center';
-  ctx.fillText('START', barX, barY - 5);
-  ctx.fillText('FINISH', barX, barY + barH + 15);
+  ctx.fillText('START', barX, barY - 8);
+  ctx.fillText('FINISH', barX, barY + barH + 18);
 
   // Player dots on bar
   if (gameState) {
-    // Sort by distance so furthest ahead is drawn on top
     const sorted = [...gameState.players].sort((a, b) => a.distance - b.distance);
     sorted.forEach(p => {
       const progress = Math.min(p.distance / courseLength, 1);
       const dotY = barY + progress * barH;
       ctx.fillStyle = p.character.color;
       ctx.beginPath();
-      ctx.arc(barX, dotY, 5, 0, Math.PI*2);
+      ctx.arc(barX, dotY, 8, 0, Math.PI*2);
       ctx.fill();
       ctx.strokeStyle = 'white';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.stroke();
     });
   }
@@ -1048,11 +1067,12 @@ function gameLoop() {
     const screenY = obs.y - cameraY;
     if (screenY < -60 || screenY > canvasH + 60) return;
 
-    if (obs.type === 'tree') drawTree(ctx, screenX, screenY, 30, 1);
-    else if (obs.type === 'rock') drawRock(ctx, screenX, screenY, obs.width, obs.height);
-    else if (obs.type === 'snowman') drawSnowman(ctx, screenX, screenY, 35);
-    else if (obs.type === 'mogul') drawMogul(ctx, screenX, screenY, obs.width, obs.height);
-    else if (obs.type === 'boost') drawBoostPad(ctx, screenX, screenY, 30);
+    const obsScale = scaleFactor * 0.8;
+    if (obs.type === 'tree') drawTree(ctx, screenX, screenY, 30 * obsScale, 1);
+    else if (obs.type === 'rock') drawRock(ctx, screenX, screenY, obs.width * obsScale, obs.height * obsScale);
+    else if (obs.type === 'snowman') drawSnowman(ctx, screenX, screenY, 35 * obsScale);
+    else if (obs.type === 'mogul') drawMogul(ctx, screenX, screenY, obs.width * obsScale, obs.height * obsScale);
+    else if (obs.type === 'boost') drawBoostPad(ctx, screenX, screenY, 30 * obsScale);
   });
 
   // Draw finish line
@@ -1070,26 +1090,27 @@ function gameLoop() {
     if (p.finished) return;
     const screenX = p.x * (canvasW / 400);
     const screenY = p.distance - cameraY;
-    if (screenY < -80 || screenY > canvasH + 80) return;
+    if (screenY < -150 || screenY > canvasH + 150) return;
 
     const isMe = p.id === myId;
-    const size = isMe ? 24 : 20;
+    const size = isMe ? 24 * scaleFactor : 20 * scaleFactor;
 
     drawSkier(ctx, p.character, screenX, screenY, size, p.stunned);
 
     // Name tag
     ctx.fillStyle = p.character.color;
-    ctx.font = `bold ${isMe ? 13 : 11}px Arial`;
+    ctx.font = `bold ${Math.round(isMe ? 14 * scaleFactor : 12 * scaleFactor)}px Arial`;
     ctx.textAlign = 'center';
-    ctx.fillText(p.name, screenX, screenY - size - 5);
+    ctx.fillText(p.name, screenX, screenY - size - 8);
 
     if (isMe) {
       // Arrow indicator above player
+      const arrSize = 8 * scaleFactor;
       ctx.fillStyle = '#FF6B35';
       ctx.beginPath();
-      ctx.moveTo(screenX, screenY - size - 18);
-      ctx.lineTo(screenX - 6, screenY - size - 26);
-      ctx.lineTo(screenX + 6, screenY - size - 26);
+      ctx.moveTo(screenX, screenY - size - arrSize * 2);
+      ctx.lineTo(screenX - arrSize, screenY - size - arrSize * 3);
+      ctx.lineTo(screenX + arrSize, screenY - size - arrSize * 3);
       ctx.closePath();
       ctx.fill();
     }
@@ -1100,6 +1121,20 @@ function gameLoop() {
 
   // Draw progress bar
   if (me) drawProgressBar(me.distance);
+
+  // Draw touch hints (fade out after 5 seconds)
+  if (me && me.distance < 200) {
+    const alpha = Math.max(0, 1 - me.distance / 200);
+    ctx.globalAlpha = alpha * 0.6;
+    ctx.fillStyle = 'white';
+    ctx.font = `bold ${Math.round(20 * scaleFactor)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('TAP LEFT', canvasW * 0.25, canvasH * 0.75);
+    ctx.fillText('to steer left', canvasW * 0.25, canvasH * 0.75 + 30 * scaleFactor);
+    ctx.fillText('TAP RIGHT', canvasW * 0.75, canvasH * 0.75);
+    ctx.fillText('to steer right', canvasW * 0.75, canvasH * 0.75 + 30 * scaleFactor);
+    ctx.globalAlpha = 1;
+  }
 
   // Update HUD
   updateHUD();
